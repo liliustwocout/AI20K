@@ -224,11 +224,10 @@ function renderQuestion(q, r, num, total, opts) {
   const where = q.track === 'common' ? `Day ${q.day}` : `${TRACK_META[q.track]?.short || q.track} · Day ${q.day}`;
 
   wrap.append(el('div', { class: 'q-top' },
-    el('div', null,
-      el('div', { class: 'q-num' }, el('b', null, num), total ? ` / ${total}` : '', `   ${where}`),
-      el('span', { class: `q-badge ${q.type}` }, TYPE_LABEL[q.type]),
-      q.topic ? el('div', { class: 'q-topic' }, q.topic) : null),
-    el('div', { class: 'q-pts' }, q.type === 'essay' ? 'Tự chấm' : '1 điểm')));
+    el('span', { class: 'q-num' }, el('b', null, num), total ? `/${total}` : ''),
+    el('span', { class: `q-badge ${q.type}` }, TYPE_LABEL[q.type]),
+    el('span', { class: 'q-topic' }, q.topic ? `${where} · ${q.topic}` : where),
+    el('span', { class: 'q-pts' }, q.type === 'essay' ? 'Tự chấm' : '1 điểm')));
 
   if (q.type !== 'fill') wrap.append(el('p', { class: 'q-text' }, q.question));
   if (TYPE_HINT[q.type] && !locked) wrap.append(el('p', { class: 'hint' }, TYPE_HINT[q.type]));
@@ -352,10 +351,11 @@ function renderFeedback(q, r, g, opts) {
     ungraded: ['neutral', 'Đối chiếu đáp án mẫu rồi tự chấm'],
   }[g.status].slice();
   if (q.type === 'essay' && g.status !== 'ungraded') V[1] = g.status === 'correct' ? 'Tự chấm: Đạt' : 'Tự chấm: Chưa đạt';
-  const box = el('div', { class: `feedback ${V[0]}` }, el('div', { class: 'verdict' }, V[1]));
+  const head = el('div', { class: 'fb-head' }, el('span', { class: 'verdict' }, V[1]));
+  const box = el('div', { class: `feedback ${V[0]}` }, head);
 
-  if (['single', 'multi', 'tf'].includes(q.type) && g.status !== 'correct') box.append(el('p', { class: 'ans' }, `Đáp án đúng: ${q.answer}`));
-  if (q.type === 'fill' && g.status !== 'correct') box.append(el('p', { class: 'ans' }, `Đáp án: ${blanks(q).join(' · ')}`));
+  if (['single', 'multi', 'tf'].includes(q.type) && g.status !== 'correct') head.append(el('span', { class: 'ans' }, `Đáp án đúng: ${q.answer}`));
+  if (q.type === 'fill' && g.status !== 'correct') head.append(el('span', { class: 'ans' }, `Đáp án: ${blanks(q).join(' · ')}`));
   if (q.type === 'match' && g.status === 'unanswered') box.append(el('ol', null, q.pairs.map(p => el('li', null, `${p[0]} → ${p[1]}`))));
   if (q.type === 'order' && g.status !== 'correct') box.append(el('p', { class: 'ans' }, 'Thứ tự đúng:'), el('ol', null, q.steps.map(s => el('li', null, s))));
   if (q.type === 'essay') {
@@ -1098,7 +1098,7 @@ window.addEventListener('hashchange', route);
     vt.finished.catch(() => {});
   }
 })();
-fetch('data/questions.json?v=14')
+fetch('data/questions.json?v=15')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {

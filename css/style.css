@@ -806,3 +806,21 @@ body { position: fixed; inset: 0; height: auto; min-height: 0; display: flex; fl
 ::view-transition-old(root) { z-index: 1; }
 .tab-body .review-list { gap: 30px; }
 .tab-body .question { background: transparent; padding: 0; clip-path: none; }
+
+/* Đầu câu hỏi và dòng kết quả gói trong một dòng */
+.q-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; min-width: 0; }
+.q-num { flex: none; font-size: 15px; white-space: nowrap; }
+.q-num b { font-size: 30px; margin-right: 1px; }
+.q-top .q-badge { flex: none; margin-top: 0; }
+.q-top .q-topic { flex: 1 1 auto; min-width: 0; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-top .q-pts { flex: none; font-size: 16px; }
+.q-text { margin-top: 8px; }
+.fb-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.fb-head .ans { font-weight: 700; color: var(--text); }
+.feedback { padding-top: 12px; }
+.verdict { font-size: 24px; }
+@media (max-width: 680px) {
+  .q-num b { font-size: 24px; }
+  .q-top { gap: 8px; }
+  .q-top .q-pts { font-size: 14px; }
+}
