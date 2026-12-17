@@ -89,8 +89,9 @@ const TRACK_META = {
   t1: { cls: 't1', glyph: '1', short: 'Track 1', name: 'AI Product', sub: 'Track 1', style: 'Chiến lược' },
   t2: { cls: 't2', glyph: '2', short: 'Track 2', name: 'AI Infra & Data', sub: 'Track 2', style: 'Hạ tầng' },
   t3: { cls: 't3', glyph: '3', short: 'Track 3', name: 'Agent Engineering', sub: 'Track 3', style: 'Kỹ thuật' },
+  t4: { cls: 't4', glyph: '4', short: 'Track 4', name: 'Perception', sub: 'Track 4', style: 'Thị giác' },
 };
-const TRACK_ORDER = { common: 0, t1: 1, t2: 2, t3: 3 };
+const TRACK_ORDER = { common: 0, t1: 1, t2: 2, t3: 3, t4: 4 };
 const TYPE_RANK = Object.fromEntries(TYPES_ORDER.map((t, i) => [t, i]));
 
 const collection = (id) => DATA.collections.find(c => c.id === id);
@@ -978,7 +979,7 @@ function route() {
   window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', route);
-fetch('data/questions.json')
+fetch('data/questions.json?v=5')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {
