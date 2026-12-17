@@ -730,7 +730,9 @@ function viewReview(app, colId, n) {
     side.push(
       navBlock(qs, numberGrid(qs, idx, statusOf, go),
         legend([['var(--ok)', 'Đúng'], ['var(--bad)', 'Sai'], ['var(--orange)', 'Tự luận'], ['#4a3a63', 'Đang làm']])),
-      el('button', { class: 'btn ghost sm danger', type: 'button', onclick: resetAll }, 'Làm lại từ đầu'));
+      el('div', { class: 'side-actions' },
+        el('button', { class: 'btn volt', type: 'button', onclick: finish }, 'Xem thống kê'),
+        el('button', { class: 'btn ghost sm danger', type: 'button', onclick: resetAll }, 'Làm lại')));
 
     const qEl = renderQuestion(q, r, idx + 1, qs.length, { locked: checked, reveal: checked, onChange, selfGrade: true, anim });
     if (!checked && !instant) {
@@ -745,9 +747,7 @@ function viewReview(app, colId, n) {
     app.append(quizLayout(side, [hud, qEl,
       el('div', { class: 'action-bar' },
         el('button', { class: 'btn', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
-        el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau'),
-        el('span', { class: 'spacer' }),
-        el('button', { class: 'btn volt', type: 'button', onclick: finish }, 'Xem thống kê')),
+        el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau')),
       el('p', { class: 'kbd-hint' }, 'Phím tắt: ', el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' chuyển câu, ', el('kbd', null, 'A'), '–', el('kbd', null, 'D'), ' chọn đáp án, ', el('kbd', null, 'Enter'), ' kiểm tra')], setTitle(set)));
 
     keyHandler = (e) => {
@@ -1000,7 +1000,7 @@ function route() {
   window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', route);
-fetch('data/questions.json?v=6')
+fetch('data/questions.json?v=7')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {

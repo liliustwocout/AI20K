@@ -615,11 +615,18 @@ body { height: 100dvh; min-height: 0; display: flex; flex-direction: column; ove
 .side h1 { font-size: 26px; }
 .combo { margin: 6px 0; }
 .filters-box { margin: 8px 0; gap: 6px; }
-.num-grid { max-height: none; }
+.num-grid { max-height: none; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 2px 0; }
+.num-grid button { height: 30px; font-size: 13px; }
+.side .legend { margin: 6px 0; font-size: 12px; }
+.side-actions { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.side-actions .btn.volt { flex: 1; }
+.side h1 { font-size: 24px; margin-bottom: 6px; }
+.side-meta { font-size: 14px; }
+.combo .x { font-size: 32px; }
 .side-close, .side-scrim, .mobile-bar { display: none; }
 .main-col { display: flex; flex-direction: column; min-height: 0; }
 .main-col > * { flex: none; }
-.main-col > .card { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.main-col > .card { flex: 0 1 auto; min-height: 0; overflow: auto; }
 .hud { margin-bottom: 10px; }
 .question { padding: 20px 24px; }
 .q-text { font-size: 20px; margin: 10px 0 8px; }
