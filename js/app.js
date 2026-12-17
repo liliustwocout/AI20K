@@ -735,20 +735,17 @@ function viewReview(app, colId, n) {
         el('button', { class: 'btn ghost sm danger', type: 'button', onclick: resetAll }, 'Làm lại')));
 
     const qEl = renderQuestion(q, r, idx + 1, qs.length, { locked: checked, reveal: checked, onChange, selfGrade: true, anim });
-    if (!checked && !instant) {
-      qEl.append(el('div', { class: 'check-row' },
-        el('button', { class: 'btn primary', type: 'button', onclick: reveal }, q.type === 'essay' ? 'Xem đáp án mẫu' : 'Kiểm tra')));
-    } else if (checked) {
-      qEl.append(el('div', { class: 'check-row' },
-        el('button', { class: 'btn ghost sm', type: 'button', onclick: retry }, 'Làm lại câu này'),
-        idx < qs.length - 1 ? el('button', { class: 'btn volt sm', type: 'button', onclick: () => go(idx + 1) }, 'Câu tiếp') : null));
-    }
+    // hàng cuối trong card: điều hướng bên trái, kiểm tra / câu tiếp bên phải
+    qEl.append(el('div', { class: 'q-foot' },
+      el('button', { class: 'btn sm', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
+      el('button', { class: 'btn sm', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau'),
+      el('p', { class: 'kbd-hint' }, el('kbd', null, '←'), el('kbd', null, '→'), ' chuyển câu · ', el('kbd', null, 'A'), '–', el('kbd', null, 'D'), ' chọn · ', el('kbd', null, 'Enter'), ' kiểm tra'),
+      el('span', { class: 'spacer' }),
+      !checked && !instant ? el('button', { class: 'btn primary', type: 'button', onclick: reveal }, q.type === 'essay' ? 'Xem đáp án mẫu' : 'Kiểm tra') : null,
+      checked ? el('button', { class: 'btn ghost sm', type: 'button', onclick: retry }, 'Làm lại câu này') : null,
+      checked && idx < qs.length - 1 ? el('button', { class: 'btn volt sm', type: 'button', onclick: () => go(idx + 1) }, 'Câu tiếp') : null));
 
-    app.append(quizLayout(side, [hud, qEl,
-      el('div', { class: 'action-bar' },
-        el('button', { class: 'btn', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
-        el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau')),
-      el('p', { class: 'kbd-hint' }, 'Phím tắt: ', el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' chuyển câu, ', el('kbd', null, 'A'), '–', el('kbd', null, 'D'), ' chọn đáp án, ', el('kbd', null, 'Enter'), ' kiểm tra')], setTitle(set)));
+    app.append(quizLayout(side, [hud, qEl], setTitle(set)));
 
     keyHandler = (e) => {
       if (e.target.closest('input, textarea, select') || document.querySelector('.modal-back')) return;
@@ -855,15 +852,18 @@ function viewExam(app, colId, n) {
       el('button', { class: 'btn primary block', type: 'button', onclick: askSubmit }, 'Nộp bài'),
     ], [
       el('div', { class: 'hud' }, doneHp, timerEl, timeHp),
-      renderQuestion(q, respOf(q), idx + 1, qs.length, { locked: false, reveal: false, onChange, anim }),
-      el('div', { class: 'action-bar' },
-        el('button', {
-          class: 'btn', type: 'button', 'aria-pressed': st.flags[q.id] ? 'true' : 'false',
-          onclick: () => { st.flags[q.id] = !st.flags[q.id]; save(); anim = false; render(); },
-        }, st.flags[q.id] ? 'Bỏ đánh dấu' : 'Đánh dấu xem lại'),
-        el('span', { class: 'spacer' }),
-        el('button', { class: 'btn', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
-        el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau')),
+      (() => {
+        const qEl = renderQuestion(q, respOf(q), idx + 1, qs.length, { locked: false, reveal: false, onChange, anim });
+        qEl.append(el('div', { class: 'q-foot' },
+          el('button', { class: 'btn sm', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
+          el('button', { class: 'btn sm', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau'),
+          el('span', { class: 'spacer' }),
+          el('button', {
+            class: 'btn sm', type: 'button', 'aria-pressed': st.flags[q.id] ? 'true' : 'false',
+            onclick: () => { st.flags[q.id] = !st.flags[q.id]; save(); anim = false; render(); },
+          }, st.flags[q.id] ? 'Bỏ đánh dấu' : 'Đánh dấu xem lại')));
+        return qEl;
+      })(),
     ], setTitle(set)));
     tick();
     keyHandler = (e) => {
@@ -1098,7 +1098,7 @@ window.addEventListener('hashchange', route);
     vt.finished.catch(() => {});
   }
 })();
-fetch('data/questions.json?v=15')
+fetch('data/questions.json?v=17')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {

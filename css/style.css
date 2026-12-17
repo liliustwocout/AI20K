@@ -824,3 +824,26 @@ body { position: fixed; inset: 0; height: auto; min-height: 0; display: flex; fl
   .q-top { gap: 8px; }
   .q-top .q-pts { font-size: 14px; }
 }
+
+/* Hàng điều hướng nằm trên câu hỏi; ô câu hỏi lấp phần còn lại */
+.main-col > .action-bar { margin: 0 0 10px; flex-wrap: nowrap; }
+.main-col > .card { flex: 1 1 auto; }
+.action-bar .kbd-hint { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 1020px) { .action-bar .kbd-hint { display: none; } }
+
+/* Hàng cuối trong card câu hỏi, luôn bám đáy card */
+.main-col > .question { display: flex; flex-direction: column; }
+.main-col > .question > * { flex: none; }
+.q-foot {
+  margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  position: sticky; bottom: -20px; background: var(--panel); padding-bottom: 2px;
+}
+.q-foot .spacer { flex: 1; }
+.q-foot .kbd-hint { margin: 0 0 0 6px; white-space: nowrap; }
+.q-foot .kbd-hint kbd + kbd { margin-left: 3px; }
+@media (max-width: 1180px) { .q-foot .kbd-hint { display: none; } }
+@media (max-width: 680px) {
+  .q-foot { bottom: -14px; gap: 6px; }
+  .q-foot .btn { flex: 1 1 auto; padding: 7px 10px; font-size: 14px; }
+  .q-foot .spacer { display: none; }
+}
