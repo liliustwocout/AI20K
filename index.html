@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI20K · Đấu trường ôn thi</title>
+  <meta name="description" content="Luyện bộ đề AI20K Khóa V: luyện công có giải thích, vào trận thi thử có đồng hồ.">
+  <meta name="theme-color" content="#0d0a14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="fx-layer" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="logo" href="#/" aria-label="Về trang chủ">
+      <span class="logo-mark">AI<b>20K</b></span>
+      <span class="logo-sub">Đấu trường ôn thi</span>
+    </a>
+    <button class="icon-btn" id="toggle-fx" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng">⚡ Hiệu ứng</button>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <div class="loading">
+      <div class="loading-bar"><div></div></div>
+      <p>Đang nạp đấu trường…</p>
+    </div>
+  </main>
+
+  <script src="js/fx.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>
