@@ -40,11 +40,12 @@
   function frame() {
     ctx.clearRect(0, 0, W, H);
     // Vệt năng lượng chéo
+    const ink = document.documentElement.dataset.theme === 'dark' ? '255,255,255' : '70,40,110';
     ctx.lineWidth = 2;
     for (const s of streaks) {
       s.x -= s.v * (1 + surge * 4);
       if (s.x + s.len < -200) Object.assign(s, newStreak(false));
-      ctx.strokeStyle = `rgba(255,255,255,${s.a + surge * 0.1})`;
+      ctx.strokeStyle = `rgba(${ink},${(s.a + surge * 0.1) * (ink === '255,255,255' ? 1 : 1.6)})`;
       ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + s.len, s.y - s.len * 0.21); ctx.stroke();
     }
     // Tàn lửa

@@ -729,7 +729,7 @@ function viewReview(app, colId, n) {
 
     side.push(
       navBlock(qs, numberGrid(qs, idx, statusOf, go),
-        legend([['var(--ok)', 'Đúng'], ['var(--bad)', 'Sai'], ['var(--orange)', 'Tự luận'], ['#4a3a63', 'Đang làm']])),
+        legend([['var(--ok)', 'Đúng'], ['var(--bad)', 'Sai'], ['var(--orange)', 'Tự luận'], ['var(--sel)', 'Đang làm']])),
       el('div', { class: 'side-actions' },
         el('button', { class: 'btn volt', type: 'button', onclick: finish }, 'Xem thống kê'),
         el('button', { class: 'btn ghost sm danger', type: 'button', onclick: resetAll }, 'Làm lại')));
@@ -851,7 +851,7 @@ function viewExam(app, colId, n) {
       el('a', { class: 'back', href: '#/' }, '← Rời trận (bài vẫn được giữ)'),
       el('h1', null, setTitle(set)),
       sub,
-      navBlock(qs, grid, legend([['#4a3a63', 'Đã làm'], ['var(--yellow)', 'Đánh dấu']])),
+      navBlock(qs, grid, legend([['var(--sel)', 'Đã làm'], ['var(--yellow)', 'Đánh dấu']])),
       el('button', { class: 'btn primary block', type: 'button', onclick: askSubmit }, 'Nộp bài'),
     ], [
       el('div', { class: 'hud' }, doneHp, timerEl, timeHp),
@@ -1000,7 +1000,105 @@ function route() {
   window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', route);
-fetch('data/questions.json?v=7')
+
+/* Sáng / tối: màu mới lan tròn ra từ nút bấm */
+(function themeToggle() {
+  const btn = document.getElementById('toggle-theme');
+  if (!btn) return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8Z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg>';
+  const label = () => {
+    const light = document.documentElement.dataset.theme !== 'dark';
+    btn.innerHTML = light ? MOON : SUN;
+    btn.setAttribute('aria-label', light ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng');
+    btn.title = light ? 'Nền tối' : 'Nền sáng';
+    if (meta) meta.content = light ? '#ebe5f2' : '#0d0a14';
+  };
+  /* Lan như vi rút: khối chính mép lởm chởm, phía trước lấm tấm những chấm và mảng nhỏ
+     mọc ra trước rồi bị khối chính nuốt dần. Vẽ bằng một path nhiều mảnh rời. */
+  const chaosFrames = (x, y, R) => {
+    const N = 90, STEPS = 26, M = 7;
+    const waves = [3, 5, 7, 11].map((k, i) => ({
+      k, amp: [0.2, 0.13, 0.08, 0.05][i], phase: Math.random() * Math.PI * 2, drift: (Math.random() - 0.5) * 3,
+    }));
+    const lobes = Array.from({ length: 6 }, () => ({ a: Math.random() * Math.PI * 2, w: 0.15 + Math.random() * 0.3, lead: 0.12 + Math.random() * 0.4 }));
+    // nhiễu riêng cho từng điểm mép, làm mịn với hai điểm kề để ra mép sần chứ không nhọn
+    const raw = Array.from({ length: N }, () => Math.random());
+    const rough = raw.map((v, i) => (raw[(i + N - 1) % N] + v * 2 + raw[(i + 1) % N]) / 4 - 0.5);
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const front = (a, t) => {
+      let f = 1;
+      for (const w of waves) f += w.amp * (1 - t * 0.5) * Math.sin(w.k * a + w.phase + w.drift * t);
+      for (const l of lobes) {
+        const d = Math.atan2(Math.sin(a - l.a), Math.cos(a - l.a));
+        f += l.lead * Math.exp(-(d * d) / (2 * l.w * l.w)) * Math.sin(Math.PI * Math.min(1, t * 1.3));
+      }
+      return R * 1.45 * ease(t) * f;
+    };
+    // chấm và mảng đi trước khối chính
+    const spots = Array.from({ length: 64 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const born = 0.02 + Math.random() * 0.72;
+      const ahead = 50 + Math.pow(Math.random(), 0.7) * 320;
+      const big = Math.random() < 0.3;
+      return {
+        a, born,
+        dist: front(a, born) + ahead,
+        size: big ? 30 + Math.random() * 46 : 8 + Math.random() * 18,
+        jag: Array.from({ length: M }, () => 0.55 + Math.random() * 0.7),
+        spin: Math.random() * Math.PI,
+      };
+    });
+    const ring = (cx, cy, rs) => 'M' + rs.map(([ang, r]) => `${(cx + Math.cos(ang) * r).toFixed(1)} ${(cy + Math.sin(ang) * r).toFixed(1)}`).join('L') + 'Z';
+    const frames = [];
+    for (let k = 0; k <= STEPS; k++) {
+      const t = k / STEPS;
+      const last = k === STEPS;
+      const main = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const base = last ? R * 2.2 : front(a, t);
+        main.push([a, last ? base : Math.max(0, base * (1 + rough[i] * 0.22 * (1 - t * 0.4)))]);
+      }
+      let d = ring(x, y, main);
+      for (const sp of spots) {
+        const life = (t - sp.born) / 0.18;
+        const g = last ? 1 : Math.max(0, Math.min(1, life));
+        const cx = x + Math.cos(sp.a) * sp.dist, cy = y + Math.sin(sp.a) * sp.dist;
+        const rs = sp.jag.map((j, m) => [sp.spin + (m / M) * Math.PI * 2, sp.size * g * j * (0.9 + 0.2 * Math.sin(t * 9 + m))]);
+        d += ring(cx, cy, rs);
+      }
+      frames.push(`path('${d}')`);
+    }
+    return frames;
+  };
+  const apply = (t) => { document.documentElement.dataset.theme = t; localStorage.setItem('ai20k-arena:theme', t); label(); };
+  label();
+  // Trong lúc chuyển cảnh, lớp ảnh chụp phủ lên trang nuốt cú bấm vào nút;
+  // nghe ở cấp document và so toạ độ với nút để bấm liên tục vẫn ăn.
+  const onBtn = (e) => {
+    if (e.target.closest && e.target.closest('#toggle-theme')) return true;
+    const r = btn.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  };
+  document.addEventListener('click', (e) => { if (onBtn(e)) toggle(); });
+  function toggle() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduced) { apply(next); return; }
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const frames = chaosFrames(x, y, R);
+    const vt = document.startViewTransition(() => apply(next));
+    vt.ready.then(() => document.documentElement.animate(
+      { clipPath: frames },
+      { duration: 1500, easing: 'linear', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+    vt.finished.catch(() => {});
+  }
+})();
+fetch('data/questions.json?v=14')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {

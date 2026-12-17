@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI20K · Đấu trường ôn thi</title>
   <meta name="description" content="Luyện bộ đề AI20K Khóa V: luyện công có giải thích, vào trận thi thử có đồng hồ.">
-  <meta name="theme-color" content="#0d0a14">
+  <meta name="theme-color" content="#ebe5f2">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('ai20k-arena:theme') === 'dark' ? 'dark' : 'light';</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -21,7 +22,10 @@
       <span class="logo-mark">AI<b>20K</b></span>
       <span class="logo-sub">Đấu trường ôn thi</span>
     </a>
-    <button class="icon-btn" id="toggle-fx" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng">⚡ Hiệu ứng</button>
+    <div class="top-actions">
+      <button class="icon-btn" id="toggle-theme" type="button" title="Nền tối" aria-label="Chuyển sang nền tối">☾</button>
+      <button class="icon-btn" id="toggle-fx" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng">⚡ Hiệu ứng</button>
+    </div>
   </header>
 
   <main id="app" aria-live="polite">
@@ -31,7 +35,7 @@
     </div>
   </main>
 
-  <script src="js/fx.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/fx.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>
