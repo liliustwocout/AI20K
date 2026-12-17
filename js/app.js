@@ -392,16 +392,29 @@ function numberGrid(qs, idx, statusOf, onPick) {
 const legend = (items) => el('div', { class: 'legend' }, items.map(([bg, label]) => el('span', null, el('i', { style: `background:${bg}` }), label)));
 let navOpen = null;
 function navBlock(qs, ...kids) {
-  if (navOpen === null) navOpen = !window.matchMedia('(max-width: 680px)').matches;
+  if (navOpen === null) navOpen = true;
   return el('details', { class: 'nav-details', open: navOpen, ontoggle: (e) => { navOpen = e.target.open; } },
     el('summary', null, `Danh sách câu (${qs.length})`), ...kids);
 }
-const quizLayout = (side, main) => el('div', { class: 'quiz-layout' },
-  el('aside', { class: 'card side' }, ...side.filter(Boolean)),
-  el('div', { class: 'main-col' }, ...main.filter(Boolean)));
+/* Cột trái là ngăn kéo trên màn hẹp; mọi thứ nằm gọn trong một khung hình */
+function quizLayout(side, main, label) {
+  const lay = el('div', { class: 'quiz-layout' });
+  const close = () => lay.classList.remove('side-open');
+  lay.append(
+    el('aside', { class: 'card side' },
+      el('button', { class: 'btn ghost sm side-close', type: 'button', onclick: close }, 'Đóng'),
+      ...side.filter(Boolean)),
+    el('div', { class: 'side-scrim', onclick: close }),
+    el('div', { class: 'main-col' },
+      el('div', { class: 'mobile-bar' },
+        el('a', { class: 'back', href: '#/' }, '←'),
+        el('span', { class: 'mb-title' }, label || ''),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => lay.classList.add('side-open') }, 'Danh sách câu')),
+      ...main.filter(Boolean)));
+  return lay;
+}
 function scrollToQuestion() {
-  if (window.innerWidth < 1020) document.querySelector('.hud, .question')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.question')?.scrollTo({ top: 0 });
 }
 
 /* Thanh máu: hai lớp, lớp trắng trễ nhịp tạo cảm giác "mất máu" */
@@ -454,24 +467,23 @@ function viewHome(app) {
   const totalSets = DATA.collections.reduce((s, c) => s + c.sets.length, 0);
   const maxCount = Math.max(...DATA.collections.map(c => getSet(c.id, 'all').questions.length));
 
-  app.append(el('section', { class: 'hero' },
-    el('div', { class: 'hero-kicker' }, 'AI20K Khóa V · Ôn thi giữa kỳ'),
-    el('h1', { class: 'hero-title', 'aria-label': 'AI20K' },
-      [...'AI20K'].map((ch, i) => el('span', { class: `ch ${i >= 2 ? 'hot' : ''}`, 'aria-hidden': 'true', style: `animation-delay:${i * 0.07}s` }, ch)),
-      el('span', { class: 'hero-slash', 'aria-hidden': 'true' })),
-    el('p', { class: 'hero-sub' }, 'Chọn track của bạn, chọn một bộ đề, rồi luyện công có giải thích hoặc vào trận thi thử có đồng hồ đếm ngược.'),
-    el('div', { class: 'hero-stats' },
-      el('div', { class: 'stat-chip' }, el('b', null, total), el('span', null, 'câu hỏi')),
-      el('div', { class: 'stat-chip' }, el('b', null, totalSets), el('span', null, 'bộ đề')),
-      el('div', { class: 'stat-chip' }, el('b', null, 7), el('span', null, 'dạng câu'))),
-    el('p', { class: 'notice' }, el('b', null, 'Lưu ý: '), 'đề ôn tập soạn từ slide bài giảng, không phải đề thi chính thức. Nghi ngờ đáp án nào thì đối chiếu lại slide.')));
-
-  const roster = el('div', { class: 'roster' });
-  app.append(el('h2', { class: 'section-title' }, el('span', { class: 'step' }, '1'), 'Chọn track'), roster);
-  const left = el('section', { class: 'card' });
-  const right = el('section', { class: 'card' });
-  app.append(el('h2', { class: 'section-title' }, el('span', { class: 'step' }, '2'), 'Chọn bộ đề và chế độ'),
-    el('div', { class: 'mission' }, left, right));
+  const roster = el('div', { class: 'roster', role: 'group', 'aria-label': 'Chọn track' });
+  const left = el('section', { class: 'card sets-card' });
+  const right = el('section', { class: 'card mode-card' });
+  app.append(el('div', { class: 'home' },
+    el('section', { class: 'hero' },
+      el('h1', { class: 'hero-title', 'aria-label': 'AI20K' },
+        [...'AI20K'].map((ch, i) => el('span', { class: `ch ${i >= 2 ? 'hot' : ''}`, 'aria-hidden': 'true', style: `animation-delay:${i * 0.07}s` }, ch))),
+      el('div', { class: 'hero-info' },
+        el('div', { class: 'hero-kicker' }, 'AI20K Khóa V · Ôn thi giữa kỳ'),
+        el('p', { class: 'hero-sub' }, 'Chọn track, chọn một bộ đề, rồi luyện công có giải thích hoặc vào trận thi thử có đồng hồ.'),
+        el('div', { class: 'hero-stats' },
+          el('div', { class: 'stat-chip' }, el('b', null, total), el('span', null, 'câu hỏi')),
+          el('div', { class: 'stat-chip' }, el('b', null, totalSets), el('span', null, 'bộ đề')),
+          el('div', { class: 'stat-chip' }, el('b', null, 7), el('span', null, 'dạng câu'))),
+        el('p', { class: 'notice' }, el('b', null, 'Lưu ý: '), 'đề ôn tập soạn từ slide bài giảng, không phải đề thi chính thức.'))),
+    roster,
+    el('div', { class: 'mission' }, left, right)));
 
   function renderRoster() {
     roster.replaceChildren(...DATA.collections.map(c => {
@@ -490,6 +502,7 @@ function viewHome(app) {
         el('span', { class: 'tag' }, m.sub),
         el('span', { class: 'ready', 'aria-hidden': 'true' }, 'ĐÃ CHỌN'),
         el('div', { class: 'name' }, m.name),
+        el('div', { class: 'short', 'aria-hidden': 'true' }, c.id === 'common' ? 'Chung' : m.name),
         el('div', { class: 'desc' }, c.desc),
         el('div', { class: 'power' },
           el('span', null, `${count} câu · ${c.sets.length} bộ đề`),
@@ -514,8 +527,8 @@ function viewHome(app) {
       onclick: () => { pref.n = 'all'; pref.mode = 'review'; save(); renderSets(); renderPanel(); },
     }, el('div', { class: 'pips' }), el('div', { class: 'n' }, 'TẤT CẢ'), el('div', { class: 'l' }, `${getSet(c.id, 'all').questions.length} câu`)));
     left.replaceChildren(
-      el('h2', null, TRACK_META[c.id]?.name || c.title),
-      el('p', { class: 'muted small', style: 'margin-top:0' }, 'Mỗi bộ khoảng 60 câu. Vạch vàng trên mỗi bộ là thành tích thi thử cao nhất của bạn (50%, 70%, 90%).'),
+      el('h2', null, `Bộ đề · ${TRACK_META[c.id]?.name || c.title}`),
+      el('p', { class: 'muted small sets-note' }, 'Vạch vàng là điểm thi thử cao nhất của bạn (50%, 70%, 90%).'),
       el('div', { class: 'sets-grid' }, tiles));
   }
 
@@ -552,12 +565,12 @@ function viewHome(app) {
         el('select', { class: 'select sm', id: 'dur', onchange: (e) => { pref.mins = Number(e.target.value); save(); } },
           [30, 45, 60, 75, 90, 120].map(m => el('option', { value: m, selected: m === pref.mins }, `${m} phút`)))) : null,
       el('div', { class: 'info-box' },
-        el('div', null, c.id === 'common' ? `${qs.length} câu phủ Day 1–15.` : `${qs.length} câu: ${common} câu phần chung và ${qs.length - common} câu ${c.title}.`),
-        el('ul', null, TYPES_ORDER.filter(t => byType[t]).map(t => el('li', null, `${byType[t]} câu ${TYPE_LABEL[t].toLowerCase()}`))),
-        el('div', null,
+        el('div', null, c.id === 'common' ? `${qs.length} câu phủ Day 1–15.` : `${qs.length} câu: ${common} phần chung, ${qs.length - common} ${c.title}.`),
+        el('div', { class: 'type-pills' }, TYPES_ORDER.filter(t => byType[t]).map(t => el('span', { class: 'tp' }, el('b', null, byType[t]), ` ${TYPE_LABEL[t].toLowerCase()}`))),
+        (done || best != null || running) ? el('div', null,
           done ? el('span', { class: 'pill' }, `Đã luyện ${done}/${qs.length}`) : null,
           best != null ? el('span', { class: 'pill ok' }, `Cao nhất ${Math.round(best)}%`) : null,
-          running ? el('span', { class: 'pill warn' }, 'Đang thi dở') : null)),
+          running ? el('span', { class: 'pill warn' }, 'Đang thi dở') : null) : null),
       el('button', {
         class: 'btn primary big block', type: 'button',
         onclick: () => {
@@ -572,7 +585,6 @@ function viewHome(app) {
           onclick: () => download(`AI20K_${c.id}_${pref.n === 'all' ? 'ToanBo' : 'Bo-' + pad2(pref.n)}.txt`, toText(qs)),
         }, 'Tải bộ đề .txt'),
         lastExam ? el('a', { class: 'btn ghost sm', href: `#/result/${c.id}/${pref.n}/exam` }, `Lần thi gần nhất ${lastExam.score}/${lastExam.total}`) : null),
-      el('p', { class: 'small muted', style: 'margin:12px 0 0' }, 'Tiến độ và điểm lưu ngay trên trình duyệt này.'),
     ].filter(Boolean));
   }
   renderRoster(); renderSets(); renderPanel();
@@ -588,7 +600,9 @@ const LIFE_PER_MISS = 5; // mỗi câu sai mất 5% máu
 function celebrate(status, combo) {
   if (!window.FX) return;
   requestAnimationFrame(() => {
-    const target = document.querySelector('.option.is-correct, .feedback') || document.querySelector('.question');
+    const card = document.querySelector('.question');
+    if (card && card.scrollHeight > card.clientHeight) card.scrollTo({ top: card.scrollHeight, behavior: 'smooth' });
+    const target = document.querySelector('.option.is-correct, .feedback') || card;
     if (status === 'correct') {
       FX.hit(target, combo > 1 ? `${combo} HIT` : '-1 HP');
       if (combo && combo % 5 === 0) FX.sfx(`COMBO ×${combo}`, 'gold', 'Chuỗi đúng liên tiếp');
@@ -681,7 +695,7 @@ function viewReview(app, colId, n) {
         [hud, el('section', { class: 'card' },
           el('h2', null, 'Không còn câu nào trong bộ lọc này'),
           el('p', { class: 'muted' }, 'Đổi bộ lọc ở cột bên trái để luyện tiếp, hoặc xem thống kê buổi luyện.'),
-          el('button', { class: 'btn primary', type: 'button', onclick: finish }, 'Xem thống kê'))]));
+          el('button', { class: 'btn primary', type: 'button', onclick: finish }, 'Xem thống kê'))], setTitle(set)));
       return;
     }
     const idx = Math.min(st.idx, qs.length - 1);
@@ -734,7 +748,7 @@ function viewReview(app, colId, n) {
         el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau'),
         el('span', { class: 'spacer' }),
         el('button', { class: 'btn volt', type: 'button', onclick: finish }, 'Xem thống kê')),
-      el('p', { class: 'kbd-hint' }, 'Phím tắt: ', el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' chuyển câu, ', el('kbd', null, 'A'), '–', el('kbd', null, 'D'), ' chọn đáp án, ', el('kbd', null, 'Enter'), ' kiểm tra')]));
+      el('p', { class: 'kbd-hint' }, 'Phím tắt: ', el('kbd', null, '←'), ' ', el('kbd', null, '→'), ' chuyển câu, ', el('kbd', null, 'A'), '–', el('kbd', null, 'D'), ' chọn đáp án, ', el('kbd', null, 'Enter'), ' kiểm tra')], setTitle(set)));
 
     keyHandler = (e) => {
       if (e.target.closest('input, textarea, select') || document.querySelector('.modal-back')) return;
@@ -850,7 +864,7 @@ function viewExam(app, colId, n) {
         el('span', { class: 'spacer' }),
         el('button', { class: 'btn', type: 'button', disabled: idx === 0, onclick: () => go(idx - 1) }, 'Câu trước'),
         el('button', { class: 'btn', type: 'button', disabled: idx === qs.length - 1, onclick: () => go(idx + 1) }, 'Câu sau')),
-    ]));
+    ], setTitle(set)));
     tick();
     keyHandler = (e) => {
       if (e.target.closest('input, textarea, select') || document.querySelector('.modal-back')) return;
@@ -898,13 +912,11 @@ function viewResult(app, colId, n, kind) {
   const rank = rankOf(pct);
   let filter = 'all';
 
-  const breakdown = (title, rows) => el('section', { class: 'card' },
-    el('h2', null, title),
-    el('table', { class: 'breakdown' },
-      el('tbody', null, rows.map(([label, v]) => el('tr', null,
-        el('td', null, label),
-        el('td', { class: 'num' }, `${v.ok}/${v.n}`),
-        el('td', { style: 'width:32%' }, el('div', { class: 'mini' }, el('div', { style: `width:${v.n ? (v.ok / v.n) * 100 : 0}%` }))))))));
+  const breakdown = (rows) => el('table', { class: 'breakdown' },
+    el('tbody', null, rows.map(([label, v]) => el('tr', null,
+      el('td', null, label),
+      el('td', { class: 'num' }, `${v.ok}/${v.n}`),
+      el('td', { style: 'width:32%' }, el('div', { class: 'mini' }, el('div', { style: `width:${v.n ? (v.ok / v.n) * 100 : 0}%` })))))));
 
   const list = el('div', { class: 'review-list' });
   const filters = el('div', { class: 'filters' });
@@ -920,8 +932,20 @@ function viewResult(app, colId, n, kind) {
     if (!list.children.length) list.append(el('p', { class: 'card muted' }, 'Không có câu nào trong mục này.'));
   }
 
-  app.append(
-    el('section', { class: 'card' },
+  let tab = 'list';
+  const tabBody = el('div', { class: 'tab-body' });
+  const tabBar = el('div', { class: 'tabs', role: 'tablist' });
+  const byLesson = Object.entries(sum.byLesson).filter(([, v]) => v.n).sort((a, b) => a[0].localeCompare(b[0])).map(([, v]) => [v.label, v]);
+  const byTypeRows = TYPES_ORDER.filter(t => t !== 'essay' && sum.byType[t]).map(t => [TYPE_LABEL[t], sum.byType[t]]);
+  function renderTab() {
+    tabBar.replaceChildren(...[['list', 'Xem lại bài làm'], ['lesson', 'Theo bài'], ['type', 'Theo dạng câu']].map(([k, label]) =>
+      el('button', { class: `tab ${tab === k ? 'on' : ''}`, type: 'button', role: 'tab', 'aria-selected': tab === k ? 'true' : 'false', onclick: () => { tab = k; renderTab(); } }, label)));
+    tabBody.replaceChildren(...(tab === 'list' ? [filters, list] : [breakdown(tab === 'lesson' ? byLesson : byTypeRows)]));
+    tabBody.scrollTop = 0;
+  }
+
+  app.append(el('div', { class: 'result' },
+    el('section', { class: 'card result-sum' },
       el('a', { class: 'back', href: '#/' }, '← Về trang chọn đề'),
       el('h1', null, `${kind === 'exam' ? 'Kết quả thi thử' : 'Thống kê luyện công'} · ${setTitle(set)}`),
       el('p', { class: 'muted small', style: 'margin-top:0' }, kind === 'exam'
@@ -942,11 +966,8 @@ function viewResult(app, colId, n, kind) {
               ? el('a', { class: 'btn primary', href: `#/exam/${colId}/${n}` }, 'Tái đấu')
               : el('a', { class: 'btn primary', href: `#/review/${colId}/${n}` }, 'Luyện tiếp'),
             n !== 'all' ? el('a', { class: 'btn', href: kind === 'exam' ? `#/review/${colId}/${n}` : `#/exam/${colId}/${n}` }, kind === 'exam' ? 'Luyện công bộ này' : 'Thi thử bộ này') : null)))),
-    el('div', { class: 'result-cols' },
-      breakdown('Theo bài', Object.entries(sum.byLesson).filter(([, v]) => v.n).sort((a, b) => a[0].localeCompare(b[0])).map(([, v]) => [v.label, v])),
-      breakdown('Theo dạng câu', TYPES_ORDER.filter(t => t !== 'essay' && sum.byType[t]).map(t => [TYPE_LABEL[t], sum.byType[t]]))),
-    el('h2', { class: 'list-title' }, 'Xem lại bài làm'), filters, list);
-  renderList();
+    el('section', { class: 'card result-tabs' }, tabBar, tabBody)));
+  renderList(); renderTab();
 
   if (window.FX) setTimeout(() => {
     if (pct === 100) { FX.finale(6); FX.sfx('PERFECT!', 'gold', 'Không trượt câu nào'); }
@@ -979,7 +1000,7 @@ function route() {
   window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', route);
-fetch('data/questions.json?v=5')
+fetch('data/questions.json?v=6')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {
