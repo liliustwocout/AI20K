@@ -847,3 +847,7 @@ body { position: fixed; inset: 0; height: auto; min-height: 0; display: flex; fl
   .q-foot .btn { flex: 1 1 auto; padding: 7px 10px; font-size: 14px; }
   .q-foot .spacer { display: none; }
 }
+
+/* Khung trang không phải vùng cuộn: overflow: clip chặn cả cuộn tự động
+   (kéo thả, focus) mà overflow: hidden vẫn để lọt */
+html, body, #app, .home, .quiz-layout, .main-col, .result { overflow: clip; }

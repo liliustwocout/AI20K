@@ -1000,6 +1000,11 @@ function route() {
   window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', route);
+// Chốt chặn: khung trang không bao giờ bị cuộn lệch, kể cả trình duyệt cũ chưa hỗ trợ overflow: clip
+document.addEventListener('scroll', (e) => {
+  const t = e.target === document ? document.scrollingElement : e.target;
+  if (t && (t === document.scrollingElement || t === document.body || t.id === 'app' || t.matches?.('.home, .quiz-layout, .main-col, .result')) && t.scrollTop) t.scrollTop = 0;
+}, true);
 
 /* Sáng / tối: màu mới lan tròn ra từ nút bấm */
 (function themeToggle() {
@@ -1098,7 +1103,7 @@ window.addEventListener('hashchange', route);
     vt.finished.catch(() => {});
   }
 })();
-fetch('data/questions.json?v=17')
+fetch('data/questions.json?v=18')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { DATA = d; route(); })
   .catch(err => {
